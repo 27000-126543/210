@@ -55,9 +55,11 @@ class Translator(BaseModel):
 
 
 class TranslationConfig(BaseModel):
-    engine: str = "google"
+    engine: str = "baidu"
     api_key: str = ""
-    api_endpoint: str = ""
+    api_endpoint: str = "https://fanyi-api.baidu.com/api/trans/vip/translate"
+    app_id: str = ""
+    secret_key: str = ""
     timeout_seconds: int = 30
     max_retries: int = 3
     priority_threshold_hours: int = 24

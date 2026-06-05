@@ -1,4 +1,7 @@
 import asyncio
+import hashlib
+import random
+import time
 from datetime import timedelta
 from typing import List, Dict, Optional, Tuple
 from sqlalchemy import select, and_
@@ -16,7 +19,7 @@ from .models import (
     Notification,
 )
 from .config import get_config
-from .utils import utc_now, run_concurrently, send_email, send_sms, http_post
+from .utils import utc_now, run_concurrently, send_email, send_sms, http_post, http_get
 
 
 class TranslationManager:

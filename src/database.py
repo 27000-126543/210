@@ -22,17 +22,25 @@ def init_database() -> None:
     global _engine, _async_session
     config = get_config()
     
+    engine_kwargs = {
+        "echo": config.database.echo,
+    }
+    
+    if not config.database.url.startswith("sqlite"):
+        engine_kwargs.update({
+            "pool_size": config.database.pool_size,
+            "max_overflow": config.database.max_overflow,
+            "pool_pre_ping": True,
+            "pool_recycle": 3600,
+        })
+    
     _engine = create_async_engine(
         config.database.url,
-        echo=config.database.echo,
-        pool_size=config.database.pool_size,
-        max_overflow=config.database.max_overflow,
-        pool_pre_ping=True,
-        pool_recycle=3600,
+        **engine_kwargs,
     )
     
     _async_session = async_sessionmaker(
-        _engine,
+        bind=_engine,
         class_=AsyncSession,
         expire_on_commit=False,
         autoflush=False,
