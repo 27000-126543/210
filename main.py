@@ -134,6 +134,11 @@ async def demo_complaint_ingestion():
     print(f"   By region: {summary['by_region']}")
 
 
+def run_api_mode():
+    from src.api.main import run_api_server
+    run_api_server()
+
+
 async def main():
     parser = argparse.ArgumentParser(
         description="Global Content Publishing & Compliance Management System"
@@ -142,7 +147,7 @@ async def main():
         "mode",
         nargs="?",
         default="scheduler",
-        choices=["scheduler", "once", "demo-query", "demo-regulation", "demo-complaint", "demo-all"],
+        choices=["scheduler", "once", "demo-query", "demo-regulation", "demo-complaint", "demo-all", "api"],
         help="Running mode (default: scheduler)"
     )
     parser.add_argument(
@@ -177,6 +182,8 @@ async def main():
         await demo_query()
         await demo_regulation_update()
         await demo_complaint_ingestion()
+    elif args.mode == "api":
+        run_api_mode()
 
 
 if __name__ == "__main__":

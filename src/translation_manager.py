@@ -109,6 +109,54 @@ class TranslationManager:
             return False
     
     async def _call_translation_engine(self, text: str, source_lang: str, target_lang: str) -> str:
+        engine = self.translation_config.engine.lower()
+        
+        if engine == "baidu":
+            return await self._call_baidu_translate(text, source_lang, target_lang)
+        elif engine == "google":
+            return await self._call_google_translate(text, source_lang, target_lang)
+        else:
+            return f"[TRANSLATED] {text} (simulated - {source_lang} -> {target_lang})"
+    
+    async def _call_baidu_translate(self, text: str, source_lang: str, target_lang: str) -> str:
+        if not self.translation_config.app_id or not self.translation_config.secret_key:
+            logger.warning("Baidu Translate app_id or secret_key not configured, using fallback")
+            return f"[TRANSLATED] {text} (simulated - {source_lang} -> {target_lang})"
+        
+        try:
+            salt = str(random.randint(32768, 65536))
+            sign_str = f"{self.translation_config.app_id}{text}{salt}{self.translation_config.secret_key}"
+            sign = hashlib.md5(sign_str.encode('utf-8')).hexdigest()
+            
+            from_lang = self._map_language_code(source_lang, "baidu")
+            to_lang = self._map_language_code(target_lang, "baidu")
+            
+            params = {
+                "q": text,
+                "from": from_lang,
+                "to": to_lang,
+                "appid": self.translation_config.app_id,
+                "salt": salt,
+                "sign": sign,
+            }
+            
+            response = await http_get(
+                self.translation_config.api_endpoint,
+                params=params,
+                timeout=self.translation_config.timeout_seconds
+            )
+            
+            if "trans_result" in response and response["trans_result"]:
+                translated_text = "\n".join([item["dst"] for item in response["trans_result"]])
+                return translated_text
+            
+            logger.warning(f"Baidu Translate returned unexpected format: {response}")
+            return f"[TRANSLATED] {text} (simulated - {source_lang} -> {target_lang})"
+        except Exception as e:
+            logger.warning(f"Baidu Translate API failed, using fallback: {e}")
+            return f"[TRANSLATED] {text} (simulated - {source_lang} -> {target_lang})"
+    
+    async def _call_google_translate(self, text: str, source_lang: str, target_lang: str) -> str:
         if not self.translation_config.api_key:
             return f"[TRANSLATED] {text} (simulated - {source_lang} -> {target_lang})"
         
@@ -133,8 +181,27 @@ class TranslationManager:
             
             return response.get("translatedText", text)
         except Exception as e:
-            logger.warning(f"Translation API failed, using fallback: {e}")
+            logger.warning(f"Google Translate API failed, using fallback: {e}")
             return f"[TRANSLATED] {text} (simulated - {source_lang} -> {target_lang})"
+    
+    def _map_language_code(self, lang_code: str, engine: str) -> str:
+        lang_map = {
+            "baidu": {
+                "zh-CN": "zh",
+                "zh-TW": "cht",
+                "en-US": "en",
+                "en-GB": "en",
+                "ja-JP": "jp",
+                "ko-KR": "kor",
+                "de-DE": "de",
+                "fr-FR": "fra",
+                "es-ES": "spa",
+                "pt-BR": "pt",
+                "ru-RU": "ru",
+                "ar-SA": "ara",
+            }
+        }
+        return lang_map.get(engine, {}).get(lang_code, lang_code.split("-")[0])
     
     async def _get_source_content(self, content_id: str) -> Optional[SourceContent]:
         async with get_session() as session:

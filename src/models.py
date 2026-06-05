@@ -92,7 +92,7 @@ class SourceContent(Base):
     target_regions = Column(JSON, nullable=False, default=list)
     target_languages = Column(JSON, nullable=False, default=list)
     topic_tags = Column(JSON, nullable=False, default=list)
-    metadata = Column(JSON, nullable=False, default=dict)
+    extra_data = Column(JSON, nullable=False, default=dict)
     status = Column(String(50), nullable=False, default=ContentStatus.DRAFT.value, index=True)
     created_by = Column(String(100), nullable=True)
     created_at = Column(DateTime, nullable=False, default=utc_now, index=True)
@@ -160,7 +160,7 @@ class ComplianceRule(Base):
     effective_date = Column(DateTime, nullable=True)
     created_at = Column(DateTime, nullable=False, default=utc_now)
     updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now)
-    metadata = Column(JSON, nullable=False, default=dict)
+    extra_data = Column(JSON, nullable=False, default=dict)
 
 
 class ComplianceScan(Base):
@@ -243,7 +243,7 @@ class Complaint(Base):
     resolution_notes = Column(Text, nullable=True)
     created_at = Column(DateTime, nullable=False, default=utc_now, index=True)
     resolved_at = Column(DateTime, nullable=True)
-    metadata = Column(JSON, nullable=False, default=dict)
+    extra_data = Column(JSON, nullable=False, default=dict)
     
     source_content = relationship("SourceContent", back_populates="complaints")
 
@@ -299,7 +299,7 @@ class RegulationUpdate(Base):
     affected_content_count = Column(Integer, nullable=False, default=0)
     created_at = Column(DateTime, nullable=False, default=utc_now)
     completed_at = Column(DateTime, nullable=True)
-    metadata = Column(JSON, nullable=False, default=dict)
+    extra_data = Column(JSON, nullable=False, default=dict)
 
 
 class DailyMetric(Base):
@@ -337,7 +337,7 @@ class WorkItem(Base):
     status = Column(String(50), nullable=False, default=TaskStatus.PENDING.value, index=True)
     related_content_id = Column(String(36), nullable=True)
     due_date = Column(DateTime, nullable=True)
-    metadata = Column(JSON, nullable=False, default=dict)
+    extra_data = Column(JSON, nullable=False, default=dict)
     created_at = Column(DateTime, nullable=False, default=utc_now)
     updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now)
     completed_at = Column(DateTime, nullable=True)

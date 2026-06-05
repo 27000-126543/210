@@ -39,9 +39,11 @@ content:
     - technical_document
 
 translation:
-  engine: "google"
+  engine: "baidu"
   api_key: "${TRANSLATION_API_KEY}"
-  api_endpoint: "https://translation-api.example.com/v2"
+  api_endpoint: "https://fanyi-api.baidu.com/api/trans/vip/translate"
+  app_id: "${BAIDU_TRANSLATE_APP_ID}"
+  secret_key: "${BAIDU_TRANSLATE_SECRET_KEY}"
   timeout_seconds: 30
   max_retries: 3
   priority_threshold_hours: 24

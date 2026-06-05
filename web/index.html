@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全球多语言内容发布与合规管理系统</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif; background: #f5f7fa; }
+        #app { height: 100vh; }
+        .app-container { display: flex; flex-direction: column; height: 100vh; }
+        .app-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .app-header h1 { font-size: 20px; font-weight: 600; }
+        .header-stats { display: flex; gap: 24px; }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 24px; font-weight: 700; }
+        .stat-label { font-size: 12px; opacity: 0.85; }
+        .app-main { flex: 1; display: flex; overflow: hidden; }
+        .sidebar { width: 220px; background: white; border-right: 1px solid #e4e7ed; padding: 16px 0; }
+        .content-area { flex: 1; padding: 20px; overflow: auto; }
+        .page-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; color: #303133; }
+        .card { background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .filter-bar { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+        .action-bar { display: flex; gap: 12px; margin-bottom: 16px; justify-content: space-between; align-items: center; }
+        .status-tag { font-size: 12px; }
+        .detail-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .detail-item { display: flex; flex-direction: column; gap: 4px; }
+        .detail-label { font-size: 12px; color: #909399; }
+        .detail-value { font-size: 14px; color: #303133; word-break: break-all; }
+        .compliance-risk-high { color: #f56c6c; font-weight: 600; }
+        .compliance-risk-medium { color: #e6a23c; font-weight: 600; }
+        .compliance-risk-low { color: #67c23a; font-weight: 600; }
+        .loading-container { display: flex; justify-content: center; padding: 40px; }
+        .empty-container { text-align: center; padding: 40px; color: #909399; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="app-container">
+            <div class="app-header">
+                <h1>🌍 全球多语言内容发布与合规管理系统</h1>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.total_contents || 0 }}</div>
+                        <div class="stat-label">内容总数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.total_translations || 0 }}</div>
+                        <div class="stat-label">翻译任务</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.compliance_pass_rate || 0 }}%</div>
+                        <div class="stat-label">合规通过率</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="app-main">
+                <div class="sidebar">
+                    <el-menu
+                        :default-active="activeMenu"
+                        @select="handleMenuSelect"
+                        background-color="#fff"
+                        text-color="#303133"
+                        active-text-color="#667eea"
+                    >
+                        <el-menu-item index="dashboard">
+                            <el-icon><DataLine /></el-icon>
+                            <span>仪表盘</span>
+                        </el-menu-item>
+                        <el-menu-item index="contents">
+                            <el-icon><Document /></el-icon>
+                            <span>内容管理</span>
+                        </el-menu-item>
+                        <el-menu-item index="translations">
+                            <el-icon><ChatDotRound /></el-icon>
+                            <span>翻译任务</span>
+                        </el-menu-item>
+                        <el-menu-item index="compliance">
+                            <el-icon><Warning /></el-icon>
+                            <span>合规扫描</span>
+                        </el-menu-item>
+                        <el-menu-item index="queue">
+                            <el-icon><Connection /></el-icon>
+                            <span>任务队列</span>
+                        </el-menu-item>
+                    </el-menu>
+                </div>
+                
+                <div class="content-area">
+                    <div v-if="activeMenu === 'dashboard'">
+                        <div class="page-title">📊 系统仪表盘</div>
+                        
+                        <div class="card">
+                            <div class="action-bar">
+                                <span style="font-weight: 600;">系统概览</span>
+                                <el-button type="primary" size="small" @click="loadStats">
+                                    <el-icon><Refresh /></el-icon>刷新
+                                </el-button>
+                            </div>
+                            <el-row :gutter="20">
+                                <el-col :span="6">
+                                    <el-statistic title="内容总数" :value="stats.total_contents || 0" />
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-statistic title="翻译任务数" :value="stats.total_translations || 0" />
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-statistic title="合规通过率(%)" :value="stats.compliance_pass_rate || 0" :precision="2" />
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-statistic title="平均投诉率" :value="stats.average_complaints_per_content || 0" :precision="4" />
+                                </el-col>
+                            </el-row>
+                        </div>
+                        
+                        <div class="card">
+                            <div style="font-weight: 600; margin-bottom: 16px;">快捷操作</div>
+                            <el-row :gutter="12">
+                                <el-col :span="8">
+                                    <el-button type="primary" style="width: 100%;" @click="triggerScan">
+                                        <el-icon><Search /></el-icon>触发内容扫描
+                                    </el-button>
+                                </el-col>
+                                <el-col :span="8">
+                                    <el-button type="success" style="width: 100%;" @click="processTranslations">
+                                        <el-icon><ChatDotRound /></el-icon>处理翻译任务
+                                    </el-button>
+                                </el-col>
+                                <el-col :span="8">
+                                    <el-button type="warning" style="width: 100%;" @click="runComplianceScan">
+                                        <el-icon><Warning /></el-icon>运行合规扫描
+                                    </el-button>
+                                </el-col>
+                            </el-row>
+                        </div>
+                    </div>
+                    
+                    <div v-if="activeMenu === 'contents'">
+                        <div class="page-title">📄 内容管理</div>
+                        
+                        <div class="card">
+                            <div class="action-bar">
+                                <div class="filter-bar">
+                                    <el-select v-model="filters.status" placeholder="状态" clearable style="width: 140px;" @change="loadContents">
+                                        <el-option label="草稿" value="draft" />
+                                        <el-option label="翻译中" value="translating" />
+                                        <el-option label="已翻译" value="translated" />
+                                        <el-option label="合规审核" value="compliance_review" />
+                                        <el-option label="审批中" value="approving" />
+                                        <el-option label="已发布" value="published" />
+                                        <el-option label="已撤回" value="withdrawn" />
+                                    </el-select>
+                                    <el-select v-model="filters.content_type" placeholder="内容类型" clearable style="width: 160px;" @change="loadContents">
+                                        <el-option v-for="ct in config.content_types" :key="ct" :label="ct" :value="ct" />
+                                    </el-select>
+                                    <el-select v-model="filters.source_language" placeholder="源语言" clearable style="width: 140px;" @change="loadContents">
+                                        <el-option v-for="lang in config.supported_languages" :key="lang" :label="lang" :value="lang" />
+                                    </el-select>
+                                </div>
+                                <el-button type="primary" @click="showCreateDialog = true">
+                                    <el-icon><Plus /></el-icon>新建内容
+                                </el-button>
+                            </div>
+                            
+                            <el-table :data="contents" v-loading="loading.contents" stripe style="width: 100%;">
+                                <el-table-column prop="title" label="标题" min-width="200">
+                                    <template #default="{ row }">
+                                        <el-link type="primary" @click="viewContentDetail(row)">{{ row.title }}</el-link>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="content_type" label="类型" width="120">
+                                    <template #default="{ row }">
+                                        <el-tag size="small">{{ row.content_type }}</el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="source_language" label="源语言" width="100" />
+                                <el-table-column prop="status" label="状态" width="100">
+                                    <template #default="{ row }">
+                                        <el-tag :type="getStatusType(row.status)" size="small">{{ row.status }}</el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="目标区域" width="180">
+                                    <template #default="{ row }">
+                                        <el-tag v-for="region in row.target_regions" :key="region" size="small" style="margin-right: 4px;">{{ region }}</el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="version" label="版本" width="80" />
+                                <el-table-column prop="created_at" label="创建时间" width="180">
+                                    <template #default="{ row }">
+                                        {{ formatDate(row.created_at) }}
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                        </div>
+                    </div>
+                    
+                    <div v-if="activeMenu === 'translations'">
+                        <div class="page-title">🌐 翻译任务</div>
+                        
+                        <div class="card">
+                            <div class="filter-bar">
+                                <el-select v-model="transFilters.status" placeholder="状态" clearable style="width: 140px;" @change="loadTranslations">
+                                    <el-option label="待处理" value="pending" />
+                                    <el-option label="处理中" value="in_progress" />
+                                    <el-option label="已完成" value="completed" />
+                                    <el-option label="已升级" value="escalated" />
+                                    <el-option label="失败" value="failed" />
+                                </el-select>
+                                <el-select v-model="transFilters.target_language" placeholder="目标语言" clearable style="width: 140px;" @change="loadTranslations">
+                                    <el-option v-for="lang in config.supported_languages" :key="lang" :label="lang" :value="lang" />
+                                </el-select>
+                                <el-select v-model="transFilters.priority" placeholder="优先级" clearable style="width: 120px;" @change="loadTranslations">
+                                    <el-option label="低" value="low" />
+                                    <el-option label="中" value="medium" />
+                                    <el-option label="高" value="high" />
+                                    <el-option label="紧急" value="urgent" />
+                                </el-select>
+                            </div>
+                            
+                            <el-table :data="translations" v-loading="loading.translations" stripe style="width: 100%;">
+                                <el-table-column prop="source_content_id" label="内容ID" width="150" />
+                                <el-table-column prop="target_language" label="目标语言" width="120" />
+                                <el-table-column prop="priority" label="优先级" width="100">
+                                    <template #default="{ row }">
+                                        <el-tag :type="getPriorityType(row.priority)" size="small">{{ row.priority }}</el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="status" label="状态" width="100">
+                                    <template #default="{ row }">
+                                        <el-tag :type="getTransStatusType(row.status)" size="small">{{ row.status }}</el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="translated_title" label="翻译标题" min-width="180" show-overflow-tooltip />
+                                <el-table-column prop="assigned_translator_id" label="译员" width="120" />
+                                <el-table-column prop="created_at" label="创建时间" width="180">
+                                    <template #default="{ row }">
+                                        {{ formatDate(row.created_at) }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="completed_at" label="完成时间" width="180">
+                                    <template #default="{ row }">
+                                        {{ row.completed_at ? formatDate(row.completed_at) : '-' }}
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                        </div>
+                    </div>
+                    
+                    <div v-if="activeMenu === 'compliance'">
+                        <div class="page-title">⚠️ 合规扫描</div>
+                        <div class="card">
+                            <el-alert
+                                title="合规扫描功能"
+                                type="info"
+                                description="在此查看所有内容的合规扫描结果，包括违规标记和风险等级评估。"
+                                show-icon
+                                :closable="false"
+                                style="margin-bottom: 20px;"
+                            />
+                            <div v-if="selectedContent" class="card" style="margin-bottom: 0;">
+                                <div style="font-weight: 600; margin-bottom: 12px;">
+                                    {{ selectedContent.title }} - 合规扫描历史
+                                </div>
+                                <el-table :data="contentCompliance" v-loading="loading.compliance" stripe>
+                                    <el-table-column prop="language" label="语言" width="100" />
+                                    <el-table-column prop="region" label="区域" width="100" />
+                                    <el-table-column prop="overall_risk_level" label="风险等级" width="120">
+                                        <template #default="{ row }">
+                                            <span :class="'compliance-risk-' + row.overall_risk_level">
+                                                {{ row.overall_risk_level?.toUpperCase() }}
+                                            </span>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="violation_count" label="违规数" width="100" />
+                                    <el-table-column prop="scan_time" label="扫描时间" width="180">
+                                        <template #default="{ row }">
+                                            {{ formatDate(row.scan_time) }}
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="violations" label="违规详情" min-width="300">
+                                        <template #default="{ row }">
+                                            <div v-if="row.violations && row.violations.length">
+                                                <el-tag v-for="(v, idx) in row.violations.slice(0, 3)" :key="idx" size="small" type="danger" style="margin-right: 4px;">
+                                                    {{ v.rule_name || v.name }}
+                                                </el-tag>
+                                                <span v-if="row.violations.length > 3" style="font-size: 12px; color: #909399;">
+                                                    等 {{ row.violations.length }} 项
+                                                </span>
+                                            </div>
+                                            <span v-else style="color: #67c23a;">无违规</span>
+                                        </template>
+                                    </el-table-column>
+                                </el-table>
+                            </div>
+                            <div v-else class="empty-container">
+                                请在内容管理中选择一个内容查看合规详情
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div v-if="activeMenu === 'queue'">
+                        <div class="page-title">📋 任务队列</div>
+                        <div class="card">
+                            <div class="action-bar">
+                                <span style="font-weight: 600;">队列状态</span>
+                                <el-button size="small" @click="loadQueueStats">
+                                    <el-icon><Refresh /></el-icon>刷新
+                                </el-button>
+                            </div>
+                            <el-descriptions :column="3" border>
+                                <template v-if="queueStats && queueStats.in_memory">
+                                    <el-descriptions-item label="内存队列任务数">
+                                        {{ queueStats.in_memory.count || 0 }}
+                                    </el-descriptions-item>
+                                    <el-descriptions-item label="待处理任务">
+                                        {{ queueStats.in_memory.pending || 0 }}
+                                    </el-descriptions-item>
+                                </template>
+                                <template v-else>
+                                    <el-descriptions-item label="Redis队列">
+                                        <el-tag type="success">已连接</el-tag>
+                                    </el-descriptions-item>
+                                    <template v-for="(stats, name) in queueStats" :key="name">
+                                        <el-descriptions-item :label="name + ' 队列'">
+                                            {{ stats.count || 0 }} 个任务
+                                        </el-descriptions-item>
+                                    </template>
+                                </template>
+                            </el-descriptions>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <el-dialog v-model="showCreateDialog" title="新建内容" width="600px">
+            <el-form :model="newContent" label-width="100px">
+                <el-form-item label="标题" required>
+                    <el-input v-model="newContent.title" placeholder="请输入内容标题" />
+                </el-form-item>
+                <el-form-item label="内容" required>
+                    <el-input v-model="newContent.content" type="textarea" :rows="6" placeholder="请输入内容正文" />
+                </el-form-item>
+                <el-form-item label="源语言">
+                    <el-select v-model="newContent.source_language" style="width: 100%;">
+                        <el-option v-for="lang in config.supported_languages" :key="lang" :label="lang" :value="lang" />
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="内容类型">
+                    <el-select v-model="newContent.content_type" style="width: 100%;">
+                        <el-option v-for="ct in config.content_types" :key="ct" :label="ct" :value="ct" />
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="目标区域">
+                    <el-select v-model="newContent.target_regions" multiple style="width: 100%;">
+                        <el-option v-for="region in config.regions" :key="region" :label="region" :value="region" />
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="主题标签">
+                    <el-select v-model="newContent.topic_tags" multiple allow-create style="width: 100%;" placeholder="输入后按回车添加">
+                        <el-option label="产品发布" value="product_launch" />
+                        <el-option label="市场营销" value="marketing" />
+                        <el-option label="合规声明" value="compliance" />
+                        <el-option label="技术文档" value="technical" />
+                    </el-select>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="showCreateDialog = false">取消</el-button>
+                <el-button type="primary" @click="createContent" :loading="creating">创建</el-button>
+            </template>
+        </el-dialog>
+        
+        <el-dialog v-model="showDetailDialog" title="内容详情" width="800px">
+            <template v-if="selectedContent">
+                <el-descriptions :column="2" border style="margin-bottom: 16px;">
+                    <el-descriptions-item label="内容ID">{{ selectedContent.id }}</el-descriptions-item>
+                    <el-descriptions-item label="状态">
+                        <el-tag :type="getStatusType(selectedContent.status)">{{ selectedContent.status }}</el-tag>
+                    </el-descriptions-item>
+                    <el-descriptions-item label="内容类型">{{ selectedContent.content_type }}</el-descriptions-item>
+                    <el-descriptions-item label="源语言">{{ selectedContent.source_language }}</el-descriptions-item>
+                    <el-descriptions-item label="版本">{{ selectedContent.version }}</el-descriptions-item>
+                    <el-descriptions-item label="创建时间">{{ formatDate(selectedContent.created_at) }}</el-descriptions-item>
+                    <el-descriptions-item label="目标区域" :span="2">
+                        <el-tag v-for="r in selectedContent.target_regions" :key="r" style="margin-right: 4px;">{{ r }}</el-tag>
+                    </el-descriptions-item>
+                    <el-descriptions-item label="主题标签" :span="2">
+                        <el-tag v-for="t in selectedContent.topic_tags" :key="t" type="info" style="margin-right: 4px;">{{ t }}</el-tag>
+                    </el-descriptions-item>
+                </el-descriptions>
+                
+                <el-tabs>
+                    <el-tab-pane label="内容正文" name="content">
+                        <div style="padding: 12px; background: #f5f7fa; border-radius: 4px; min-height: 100px; white-space: pre-wrap;">
+                            {{ selectedContentDetail?.content || selectedContent.title }}
+                        </div>
+                    </el-tab-pane>
+                    <el-tab-pane label="翻译状态" name="translations">
+                        <el-table :data="contentTranslations" v-loading="loading.contentTranslations" size="small">
+                            <el-table-column prop="target_language" label="语言" width="100" />
+                            <el-table-column prop="status" label="状态" width="100">
+                                <template #default="{ row }">
+                                    <el-tag :type="getTransStatusType(row.status)" size="small">{{ row.status }}</el-tag>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="priority" label="优先级" width="100" />
+                            <el-table-column prop="translated_title" label="翻译标题" />
+                            <el-table-column prop="completed_at" label="完成时间" width="160">
+                                <template #default="{ row }">
+                                    {{ row.completed_at ? formatDate(row.completed_at) : '-' }}
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </el-tab-pane>
+                    <el-tab-pane label="合规记录" name="compliance">
+                        <el-table :data="contentCompliance" v-loading="loading.compliance" size="small">
+                            <el-table-column prop="region" label="区域" width="80" />
+                            <el-table-column prop="language" label="语言" width="80" />
+                            <el-table-column prop="overall_risk_level" label="风险等级" width="100">
+                                <template #default="{ row }">
+                                    <span :class="'compliance-risk-' + row.overall_risk_level">
+                                        {{ row.overall_risk_level?.toUpperCase() }}
+                                    </span>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="violation_count" label="违规数" width="80" />
+                            <el-table-column prop="scan_time" label="扫描时间" width="150" />
+                        </el-table>
+                    </el-tab-pane>
+                </el-tabs>
+            </template>
+            <template #footer>
+                <el-button @click="showDetailDialog = false">关闭</el-button>
+                <el-button type="primary" @click="viewCompliance(selectedContent)" :disabled="!selectedContent">查看合规详情</el-button>
+            </template>
+        </el-dialog>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/element-plus"></script>
+    <script src="https://unpkg.com/@element-plus/icons-vue"></script>
+    <script>
+        const { createApp, ref, reactive, onMounted } = Vue;
+        
+        const API_BASE = 'http://localhost:8000/api';
+        
+        const app = createApp({
+            setup() {
+                const activeMenu = ref('dashboard');
+                const loading = reactive({
+                    contents: false,
+                    translations: false,
+                    compliance: false,
+                    contentTranslations: false,
+                });
+                const creating = ref(false);
+                const stats = ref({});
+                const contents = ref([]);
+                const translations = ref([]);
+                const contentTranslations = ref([]);
+                const contentCompliance = ref([]);
+                const queueStats = ref({});
+                const config = ref({
+                    supported_languages: [],
+                    regions: [],
+                    content_types: [],
+                });
+                
+                const filters = reactive({
+                    status: '',
+                    content_type: '',
+                    source_language: '',
+                });
+                
+                const transFilters = reactive({
+                    status: '',
+                    target_language: '',
+                    priority: '',
+                });
+                
+                const showCreateDialog = ref(false);
+                const showDetailDialog = ref(false);
+                const selectedContent = ref(null);
+                const selectedContentDetail = ref(null);
+                
+                const newContent = reactive({
+                    title: '',
+                    content: '',
+                    source_language: 'zh-CN',
+                    content_type: 'news',
+                    target_regions: [],
+                    topic_tags: [],
+                });
+                
+                async function apiCall(endpoint, options = {}) {
+                    try {
+                        const response = await fetch(`${API_BASE}${endpoint}`, {
+                            headers: { 'Content-Type': 'application/json' },
+                            ...options,
+                        });
+                        if (!response.ok) throw new Error(`API Error: ${response.status}`);
+                        return await response.json();
+                    } catch (error) {
+                        ElementPlus.ElMessage.error(`请求失败: ${error.message}`);
+                        throw error;
+                    }
+                }
+                
+                async function loadStats() {
+                    try {
+                        stats.value = await apiCall('/stats');
+                    } catch (e) {}
+                }
+                
+                async function loadConfig() {
+                    try {
+                        config.value = await apiCall('/config');
+                    } catch (e) {}
+                }
+                
+                async function loadContents() {
+                    loading.contents = true;
+                    try {
+                        const params = new URLSearchParams();
+                        if (filters.status) params.append('status', filters.status);
+                        if (filters.content_type) params.append('content_type', filters.content_type);
+                        if (filters.source_language) params.append('source_language', filters.source_language);
+                        params.append('limit', 100);
+                        contents.value = await apiCall(`/contents?${params.toString()}`);
+                    } catch (e) {}
+                    loading.contents = false;
+                }
+                
+                async function loadTranslations() {
+                    loading.translations = true;
+                    try {
+                        const params = new URLSearchParams();
+                        if (transFilters.status) params.append('status', transFilters.status);
+                        if (transFilters.target_language) params.append('target_language', transFilters.target_language);
+                        if (transFilters.priority) params.append('priority', transFilters.priority);
+                        params.append('limit', 100);
+                        translations.value = await apiCall(`/translations?${params.toString()}`);
+                    } catch (e) {}
+                    loading.translations = false;
+                }
+                
+                async function loadQueueStats() {
+                    try {
+                        queueStats.value = await apiCall('/queue/stats');
+                    } catch (e) {}
+                }
+                
+                async function triggerScan() {
+                    try {
+                        const result = await apiCall('/scan/trigger', { method: 'POST' });
+                        ElementPlus.ElMessage.success('内容扫描已触发');
+                        loadStats();
+                        loadContents();
+                    } catch (e) {}
+                }
+                
+                async function processTranslations() {
+                    try {
+                        const result = await apiCall('/translation/process', { method: 'POST' });
+                        ElementPlus.ElMessage.success('翻译处理已触发');
+                        loadStats();
+                        loadTranslations();
+                    } catch (e) {}
+                }
+                
+                async function runComplianceScan() {
+                    try {
+                        const result = await apiCall('/compliance/scan', { method: 'POST' });
+                        ElementPlus.ElMessage.success('合规扫描已触发');
+                        loadStats();
+                    } catch (e) {}
+                }
+                
+                async function createContent() {
+                    if (!newContent.title || !newContent.content) {
+                        ElementPlus.ElMessage.warning('请填写标题和内容');
+                        return;
+                    }
+                    creating.value = true;
+                    try {
+                        const result = await apiCall('/contents', {
+                            method: 'POST',
+                            body: JSON.stringify(newContent),
+                        });
+                        ElementPlus.ElMessage.success('内容创建成功');
+                        showCreateDialog.value = false;
+                        Object.assign(newContent, {
+                            title: '', content: '', source_language: 'zh-CN',
+                            content_type: 'news', target_regions: [], topic_tags: [],
+                        });
+                        loadContents();
+                        loadStats();
+                    } catch (e) {}
+                    creating.value = false;
+                }
+                
+                async function viewContentDetail(row) {
+                    selectedContent.value = row;
+                    showDetailDialog.value = true;
+                    
+                    loading.contentTranslations = true;
+                    try {
+                        contentTranslations.value = await apiCall(`/contents/${row.id}/translations`);
+                    } catch (e) {}
+                    loading.contentTranslations = false;
+                    
+                    loading.compliance = true;
+                    try {
+                        contentCompliance.value = await apiCall(`/contents/${row.id}/compliance`);
+                    } catch (e) {}
+                    loading.compliance = false;
+                }
+                
+                function viewCompliance(content) {
+                    activeMenu.value = 'compliance';
+                }
+                
+                function handleMenuSelect(index) {
+                    activeMenu.value = index;
+                    if (index === 'contents') loadContents();
+                    if (index === 'translations') loadTranslations();
+                    if (index === 'queue') loadQueueStats();
+                }
+                
+                function formatDate(dateStr) {
+                    if (!dateStr) return '-';
+                    const date = new Date(dateStr);
+                    return date.toLocaleString('zh-CN');
+                }
+                
+                function getStatusType(status) {
+                    const map = {
+                        'draft': 'info',
+                        'translating': 'warning',
+                        'translated': 'primary',
+                        'compliance_review': 'warning',
+                        'approving': 'warning',
+                        'published': 'success',
+                        'withdrawn': 'danger',
+                    };
+                    return map[status] || 'info';
+                }
+                
+                function getTransStatusType(status) {
+                    const map = {
+                        'pending': 'info',
+                        'in_progress': 'warning',
+                        'completed': 'success',
+                        'escalated': 'danger',
+                        'failed': 'danger',
+                    };
+                    return map[status] || 'info';
+                }
+                
+                function getPriorityType(priority) {
+                    const map = {
+                        'low': 'info',
+                        'medium': '',
+                        'high': 'warning',
+                        'urgent': 'danger',
+                    };
+                    return map[priority] || '';
+                }
+                
+                onMounted(() => {
+                    loadConfig();
+                    loadStats();
+                    loadQueueStats();
+                    setInterval(() => {
+                        loadStats();
+                    }, 30000);
+                });
+                
+                return {
+                    activeMenu,
+                    loading,
+                    creating,
+                    stats,
+                    contents,
+                    translations,
+                    contentTranslations,
+                    contentCompliance,
+                    queueStats,
+                    config,
+                    filters,
+                    transFilters,
+                    showCreateDialog,
+                    showDetailDialog,
+                    selectedContent,
+                    selectedContentDetail,
+                    newContent,
+                    handleMenuSelect,
+                    loadStats,
+                    loadContents,
+                    loadTranslations,
+                    loadQueueStats,
+                    triggerScan,
+                    processTranslations,
+                    runComplianceScan,
+                    createContent,
+                    viewContentDetail,
+                    viewCompliance,
+                    formatDate,
+                    getStatusType,
+                    getTransStatusType,
+                    getPriorityType,
+                };
+            },
+        });
+        
+        for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+            app.component(key, component);
+        }
+        
+        app.use(ElementPlus);
+        app.mount('#app');
+    </script>
+</body>
+</html>
