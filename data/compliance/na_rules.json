@@ -1,0 +1,102 @@
+{
+  "region": "NA",
+  "version": "1.0",
+  "last_updated": "2024-01-01",
+  "rules": [
+    {
+      "name": "FTC Advertising Claims",
+      "category": "advertising",
+      "description": "Deceptive advertising claims prohibited under FTC Act",
+      "keywords": [
+        "best in the world",
+        "number one",
+        "#1",
+        "100% guaranteed",
+        "clinically proven",
+        "scientifically proven",
+        "doctor recommended",
+        "physician endorsed",
+        "FDA approved",
+        "FDA cleared"
+      ],
+      "regex_patterns": [],
+      "risk_level": "high"
+    },
+    {
+      "name": "CCPA/CPRA Personal Information",
+      "category": "privacy",
+      "description": "California Consumer Privacy Act compliance check",
+      "keywords": [
+        "personal information",
+        "sell your personal information",
+        "do not sell my personal information",
+        "california privacy rights",
+        "ccpa",
+        "cpra",
+        "data broker",
+        "shining the light"
+      ],
+      "regex_patterns": [
+        "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b",
+        "\\b\\d{3}-\\d{2}-\\d{4}\\b",
+        "\\b\\(?\\d{3}\\)?[-.\\s]?\\d{3}[-.\\s]?\\d{4}\\b"
+      ],
+      "risk_level": "high"
+    },
+    {
+      "name": "CAN-SPAM Compliance",
+      "category": "email_marketing",
+      "description": "Commercial email compliance requirements",
+      "keywords": [
+        "free money",
+        "make money fast",
+        "get rich quick",
+        "you have won",
+        "winner",
+        "click here",
+        "act now",
+        "limited time offer",
+        "once in a lifetime"
+      ],
+      "regex_patterns": [],
+      "risk_level": "medium"
+    },
+    {
+      "name": "HIPAA Protected Health Information",
+      "category": "healthcare",
+      "description": "Protected Health Information under HIPAA",
+      "keywords": [
+        "medical record",
+        "health information",
+        "patient record",
+        "diagnosis",
+        "treatment",
+        "prescription",
+        "medical condition",
+        "health insurance",
+        "medical history",
+        "social security number"
+      ],
+      "regex_patterns": [
+        "\\b\\d{3}-\\d{2}-\\d{4}\\b"
+      ],
+      "risk_level": "critical"
+    },
+    {
+      "name": "COPPA Children's Privacy",
+      "category": "privacy",
+      "description": "Children's Online Privacy Protection Act",
+      "keywords": [
+        "kids under 13",
+        "children under 13",
+        "for kids",
+        "for children",
+        "parental consent",
+        "kids",
+        "children"
+      ],
+      "regex_patterns": [],
+      "risk_level": "high"
+    }
+  ]
+}

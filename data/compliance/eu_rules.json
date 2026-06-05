@@ -1,0 +1,120 @@
+{
+  "region": "EU",
+  "version": "1.0",
+  "last_updated": "2024-01-01",
+  "rules": [
+    {
+      "name": "GDPR Personal Data Reference",
+      "category": "privacy",
+      "description": "Check for references to personal data that may violate GDPR",
+      "keywords": [
+        "personal data",
+        "personenbezogene daten",
+        "données personnelles",
+        "datos personales",
+        "dati personali",
+        "consent",
+        "einwilligung",
+        "consentement",
+        "consentimiento",
+        "consenso"
+      ],
+      "regex_patterns": [
+        "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b",
+        "\\b\\d{3}-\\d{2}-\\d{4}\\b",
+        "\\b\\+?\\d{1,3}[-.\\s]?\\(?\\d{1,3}\\)?[-.\\s]?\\d{1,4}[-.\\s]?\\d{1,4}[-.\\s]?\\d{1,9}\\b"
+      ],
+      "risk_level": "high"
+    },
+    {
+      "name": "Misleading Advertising Claims",
+      "category": "advertising",
+      "description": "Unsubstantiated claims prohibited under EU Unfair Commercial Practices Directive",
+      "keywords": [
+        "best in the world",
+        "number one",
+        "100% effective",
+        "guaranteed results",
+        "miracle",
+        "wunder",
+        "miracle",
+        "milagro",
+        "miracolo",
+        "cure all",
+        "heilt alles",
+        "guérit tout",
+        "cura todo",
+        "cura tutto"
+      ],
+      "regex_patterns": [],
+      "risk_level": "medium"
+    },
+    {
+      "name": "Health Claims Without Approval",
+      "category": "health",
+      "description": "Unauthorized health claims under EU Nutrition and Health Claims Regulation",
+      "keywords": [
+        "prevents cancer",
+        "cures disease",
+        "behandelt krebs",
+        "prévient le cancer",
+        "previene el cáncer",
+        "previene il cancro",
+        "heals",
+        "heilt",
+        "guérit",
+        "cura",
+        "medically proven",
+        "medizinisch nachgewiesen",
+        "prouvé médicalement",
+        "médicamente probado",
+        "medicamente provato"
+      ],
+      "regex_patterns": [],
+      "risk_level": "high"
+    },
+    {
+      "name": "Cookie Consent Violation",
+      "category": "privacy",
+      "description": "References to cookies without proper consent mechanism",
+      "keywords": [
+        "we use cookies",
+        "wir verwenden cookies",
+        "nous utilisons des cookies",
+        "utilizamos cookies",
+        "utilizziamo i cookie",
+        "tracking",
+        "verfolgung",
+        "suivi",
+        "rastreo",
+        "monitoraggio"
+      ],
+      "regex_patterns": [],
+      "risk_level": "medium"
+    },
+    {
+      "name": "Age Restricted Content",
+      "category": "content_safety",
+      "description": "Content that requires age verification under EU regulations",
+      "keywords": [
+        "alcohol",
+        "alkohol",
+        "alcool",
+        "alcohol",
+        "alcol",
+        "tobacco",
+        "tabak",
+        "tabac",
+        "tabaco",
+        "tabacco",
+        "gambling",
+        "glücksspiel",
+        "jeu d'argent",
+        "juego de azar",
+        "gioco d'azzardo"
+      ],
+      "regex_patterns": [],
+      "risk_level": "medium"
+    }
+  ]
+}

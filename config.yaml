@@ -1,0 +1,145 @@
+system:
+  name: "Global Content Publishing & Compliance System"
+  version: "1.0.0"
+  timezone: "Asia/Shanghai"
+  max_concurrent_tasks: 100
+  batch_size: 50
+
+database:
+  url: "sqlite+aiosqlite:///./data/content_system.db"
+  echo: false
+  pool_size: 20
+  max_overflow: 30
+
+content:
+  source_dir: "./data/source_content"
+  scan_interval_minutes: 60
+  supported_languages:
+    - zh-CN
+    - en-US
+    - ja-JP
+    - ko-KR
+    - de-DE
+    - fr-FR
+    - es-ES
+    - pt-BR
+    - ar-SA
+    - ru-RU
+  regions:
+    - EU
+    - NA
+    - APAC
+    - LATAM
+    - MENA
+  content_types:
+    - news
+    - product_description
+    - compliance_statement
+    - marketing
+    - technical_document
+
+translation:
+  engine: "google"
+  api_key: "${TRANSLATION_API_KEY}"
+  api_endpoint: "https://translation-api.example.com/v2"
+  timeout_seconds: 30
+  max_retries: 3
+  priority_threshold_hours: 24
+  auto_escalate: true
+  translator_pool:
+    - id: "trans_001"
+      name: "John Doe"
+      email: "john@example.com"
+      phone: "+1234567890"
+      languages: ["en-US", "zh-CN", "ja-JP"]
+    - id: "trans_002"
+      name: "Marie Dupont"
+      email: "marie@example.com"
+      phone: "+33123456789"
+      languages: ["fr-FR", "en-US", "de-DE"]
+
+compliance:
+  rule_files:
+    EU: "./data/compliance/eu_rules.json"
+    NA: "./data/compliance/na_rules.json"
+    APAC: "./data/compliance/apac_rules.json"
+  scan_timeout_seconds: 60
+  auto_flag: true
+  risk_levels:
+    - low
+    - medium
+    - high
+    - critical
+
+approval:
+  workflows:
+    news:
+      EU: ["legal_eu", "regional_head_eu"]
+      NA: ["legal_na", "regional_head_na"]
+      APAC: ["legal_apac", "regional_head_apac"]
+    product_description:
+      EU: ["product_mgmt", "legal_eu", "regional_head_eu"]
+      NA: ["product_mgmt", "legal_na", "regional_head_na"]
+      APAC: ["product_mgmt", "legal_apac", "regional_head_apac"]
+    compliance_statement:
+      EU: ["compliance_team", "legal_eu", "executive"]
+      NA: ["compliance_team", "legal_na", "executive"]
+      APAC: ["compliance_team", "legal_apac", "executive"]
+  escalation_hours: 48
+  approvers:
+    - id: "legal_eu"
+      name: "Legal Team EU"
+      email: "legal-eu@example.com"
+      phone: "+491234567890"
+    - id: "legal_na"
+      name: "Legal Team NA"
+      email: "legal-na@example.com"
+      phone: "+12125551234"
+    - id: "executive"
+      name: "Executive Office"
+      email: "executive@example.com"
+      phone: "+18005559999"
+
+monitoring:
+  complaint_threshold: 10
+  monitoring_window_hours: 24
+  auto_withdraw: true
+  complaint_sources:
+    - "user_feedback"
+    - "social_media"
+    - "regulatory_notices"
+
+reporting:
+  daily_report_time: "02:00"
+  output_dir: "./data/reports"
+  formats:
+    - pdf
+    - excel
+  metrics:
+    - content_coverage
+    - translation_timeliness
+    - compliance_pass_rate
+    - complaint_rate
+    - approval_efficiency
+
+notification:
+  sms:
+    provider: "twilio"
+    account_sid: "${TWILIO_ACCOUNT_SID}"
+    auth_token: "${TWILIO_AUTH_TOKEN}"
+    from_number: "${TWILIO_FROM_NUMBER}"
+    enabled: true
+  email:
+    smtp_host: "smtp.example.com"
+    smtp_port: 587
+    username: "${EMAIL_USERNAME}"
+    password: "${EMAIL_PASSWORD}"
+    from_email: "system@example.com"
+    enabled: true
+
+logging:
+  level: "INFO"
+  file: "./logs/system.log"
+  rotation: "100 MB"
+  retention: "30 days"
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {name}:{function}:{line} - {message}"

@@ -1,0 +1,15 @@
+{
+  "title": "Global Product Launch Announcement",
+  "content": "We are excited to announce the launch of our new product line, featuring innovative technology that delivers guaranteed results. Our product is the best in the world and has been scientifically proven to improve performance by 200%. Contact us at info@company.com for more information. This product is available for customers in all regions and is suitable for kids under 13 with parental consent.",
+  "content_type": "news",
+  "source_language": "en-US",
+  "target_regions": ["EU", "NA", "APAC"],
+  "target_languages": ["en-US", "zh-CN", "ja-JP", "de-DE", "fr-FR"],
+  "topic_tags": ["product_launch", "announcement", "technology"],
+  "metadata": {
+    "author": "Marketing Team",
+    "department": "Marketing",
+    "campaign": "Q1_2024_Launch"
+  },
+  "created_by": "marketing_system"
+}

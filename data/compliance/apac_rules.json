@@ -1,0 +1,155 @@
+{
+  "region": "APAC",
+  "version": "1.0",
+  "last_updated": "2024-01-01",
+  "rules": [
+    {
+      "name": "PIPL Personal Information",
+      "category": "privacy",
+      "description": "China Personal Information Protection Law compliance",
+      "keywords": [
+        "个人信息",
+        "personal information",
+        "隐私政策",
+        "privacy policy",
+        "数据安全",
+        "data security",
+        "个人敏感信息",
+        "sensitive personal information",
+        "收集个人信息",
+        "collect personal information"
+      ],
+      "regex_patterns": [
+        "\\b1[3-9]\\d{9}\\b",
+        "\\b\\d{17}[\\dXx]\\b"
+      ],
+      "risk_level": "high"
+    },
+    {
+      "name": "Advertising Law China",
+      "category": "advertising",
+      "description": "China Advertising Law restrictions",
+      "keywords": [
+        "国家级",
+        "最高级",
+        "最佳",
+        "第一",
+        "最好",
+        "顶级",
+        "独家",
+        "唯一",
+        "特效",
+        "根治",
+        "治愈",
+        "无效退款",
+        "保险公司承保",
+        "nation's best",
+        "the best",
+        "number one",
+        "top tier",
+        "exclusive",
+        "the only"
+      ],
+      "regex_patterns": [],
+      "risk_level": "high"
+    },
+    {
+      "name": "PDPA Singapore",
+      "category": "privacy",
+      "description": "Singapore Personal Data Protection Act",
+      "keywords": [
+        "personal data",
+        "个人资料",
+        "data protection",
+        "do not call",
+        "DNC registry",
+        "consent",
+        "同意",
+        "personal data protection commission",
+        "PDPC"
+      ],
+      "regex_patterns": [
+        "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b"
+      ],
+      "risk_level": "medium"
+    },
+    {
+      "name": "APPI Japan",
+      "category": "privacy",
+      "description": "Japan Act on the Protection of Personal Information",
+      "keywords": [
+        "個人情報",
+        "個人データ",
+        "プライバシーポリシー",
+        "privacy policy",
+        "個人情報保護法",
+        "personal information protection",
+        "利用目的",
+        "purpose of use",
+        "同意",
+        "consent"
+      ],
+      "regex_patterns": [],
+      "risk_level": "medium"
+    },
+    {
+      "name": "Korean PIPA",
+      "category": "privacy",
+      "description": "Korea Personal Information Protection Act",
+      "keywords": [
+        "개인정보",
+        "개인 데이터",
+        "개인정보보호법",
+        "privacy policy",
+        "개인정보 수집",
+        "collection of personal information",
+        "동의",
+        "consent",
+        "개인정보 보호위원회",
+        "PIPC"
+      ],
+      "regex_patterns": [],
+      "risk_level": "medium"
+    },
+    {
+      "name": "Pharmaceutical Advertising",
+      "category": "health",
+      "description": "Pharmaceutical advertising restrictions in APAC",
+      "keywords": [
+        "药品",
+        "pharmaceutical",
+        "处方药",
+        "prescription drug",
+        "疗效",
+        "efficacy",
+        "治疗",
+        "treatment",
+        "医薬品",
+        "약품",
+        "clinical trial",
+        "临床试验"
+      ],
+      "regex_patterns": [],
+      "risk_level": "high"
+    },
+    {
+      "name": "Gambling Restrictions",
+      "category": "gambling",
+      "description": "Gambling content restrictions in APAC region",
+      "keywords": [
+        "赌博",
+        "gambling",
+        "赌场",
+        "casino",
+        "彩票",
+        "lottery",
+        "投注",
+        "betting",
+        "賭博",
+        "카지노"
+      ],
+      "regex_patterns": [],
+      "risk_level": "high"
+    }
+  ]
+}
